@@ -172,6 +172,25 @@ func Changed() ([]entry, error) {
 	return slices.DeleteFunc(files, func(e entry) bool { return e.state == "" }), err
 }
 
+// Change describes one file that apply would create ("A") or overwrite ("M").
+type Change struct {
+	Path  string
+	State string
+}
+
+// Changes returns the files apply would write, with paths relative to $HOME.
+func Changes() ([]Change, error) {
+	es, err := Changed()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Change, len(es))
+	for i, e := range es {
+		out[i] = Change{Path: Rel(e.dst), State: e.state}
+	}
+	return out, nil
+}
+
 func Rel(p string) string { r, _ := filepath.Rel(config.Home(), p); return r }
 
 func Status() error {

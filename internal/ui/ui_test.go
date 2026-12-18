@@ -21,16 +21,20 @@ func TestColumns(t *testing.T) {
 
 func TestTheme(t *testing.T) {
 	sandbox(t, "server")
-	defer usePalette(palettes["catppuccin"])
+	t.Setenv("HOMIE_THEME", "")
+	defer usePalette(defaultTheme, palettes[defaultTheme])
+	if ThemeName() != defaultTheme {
+		t.Fatalf("default theme = %q, want %q", ThemeName(), defaultTheme)
+	}
 	if err := SetTheme("nope"); err == nil {
 		t.Fatal("unknown theme accepted")
 	}
-	if err := SetTheme("nord"); err != nil || Accent != palettes["nord"].Accent {
+	if err := SetTheme("nord"); err != nil || Accent != palettes["nord"].Accent || ThemeName() != "nord" {
 		t.Fatal(err)
 	}
-	usePalette(palettes["catppuccin"])
+	usePalette(defaultTheme, palettes[defaultTheme])
 	LoadTheme() // reads the saved choice back
-	if Accent != palettes["nord"].Accent {
+	if Accent != palettes["nord"].Accent || ThemeName() != "nord" {
 		t.Fatal("saved theme not loaded")
 	}
 }

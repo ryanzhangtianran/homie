@@ -59,7 +59,7 @@ func exe(name string) string {
 	return name
 }
 
-// pkgState is what homie remembers about an installed package (~/.local/state/homie/packages.json).
+// pkgState is what homie remembers about an installed package (~/.config/homie/packages.json).
 type pkgState struct {
 	Tag  string   `json:"tag,omitempty"`
 	Bins []string `json:"bins,omitempty"`
@@ -74,6 +74,18 @@ func loadState() map[string]pkgState {
 }
 
 func saveState(m map[string]pkgState) error { return config.WriteJSON("packages.json", m) }
+
+// Versions returns the recorded release tag for each installed package.
+func Versions() map[string]string {
+	st := loadState()
+	out := make(map[string]string, len(st))
+	for name, s := range st {
+		if s.Tag != "" {
+			out[name] = s.Tag
+		}
+	}
+	return out
+}
 
 // ownBins lists the executables p owns in ~/.local/bin: configured ones, else what the last install put there.
 func ownBins(p config.Pkg, st map[string]pkgState) []string {

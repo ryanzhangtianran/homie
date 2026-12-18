@@ -9,11 +9,11 @@ macOS / Linux / Windows, never needs sudo.
     irm https://raw.githubusercontent.com/ryanzhangtianran/homie/main/scripts/install.ps1 | iex          # Windows
     # or: go install github.com/ryanzhangtianran/homie@latest
 
-Run `homie` for the full-screen UI: a menu on the left and the result on the right. It follows the
-window size, and below 90 columns the menu and the result take turns on screen (enter / esc).
-Reports (status, diff, packages, outdated) show up in place. Anything that runs other programs
-(apply, install, push, pull, update) gets the plain terminal while it runs, so git can ask for a
-password, then Enter brings the UI back. `homie help` lists the commands for scripts.
+Run `homie` for the full-screen UI: a top status header, five horizontal tabs (`Overview`, `Files`,
+`Packages`, `Settings`, `Help`), and a single rounded workspace card matching Connaio's TUI. Switch
+tabs with `Tab` / `← →` / `1–5` (or `o f p s ?`). Anything that runs other programs (`apply`,
+`install`, `push`, `pull`, `update`, `self-update`) gets the plain terminal while it runs, so git
+can ask for a password, then Enter brings the UI back. `homie help` lists the commands for scripts.
 
 ## Bind your GitHub repo
 
@@ -48,7 +48,9 @@ Templates see `.os .arch .hostname .machine .home` and can use `include "path"` 
     {{ if eq .machine "server" "desktop" }}export PROXY=...{{ end }}
 
 `homie add -t server ~/.bashrc` stores a file as the `##server` variant.
-`apply` backs up every file it overwrites to `~/.local/state/homie/backup/<time>/`.
+`apply` backs up every file it overwrites to `~/.config/homie/backup/<time>/` (local state such as
+`packages.json`, `scripts.json`, `machine`, and `theme` lives in `~/.config/homie`, override with
+`$HOMIE_STATE`).
 
 ## Packages (.homie.toml)
 

@@ -49,7 +49,7 @@ func TestApplyVariantsTemplatesModes(t *testing.T) {
 	if got := read(filepath.Join(h, ".env")); got != "m=server proxy" {
 		t.Errorf("template = %q", got)
 	}
-	backups, _ := filepath.Glob(filepath.Join(h, ".local", "state", "homie", "backup", "*", ".profile"))
+	backups, _ := filepath.Glob(filepath.Join(h, ".config", "homie", "backup", "*", ".profile"))
 	if len(backups) != 1 || read(backups[0]) != "local edit" {
 		t.Error("overwritten file not backed up")
 	}

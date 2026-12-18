@@ -51,7 +51,12 @@ func SrcDir() string {
 	return filepath.Join(Home(), ".local", "share", "homie")
 }
 
-func StateDir() string { return filepath.Join(Home(), ".local", "state", "homie") }
+func StateDir() string {
+	if d := os.Getenv("HOMIE_STATE"); d != "" {
+		return d
+	}
+	return filepath.Join(Home(), ".config", "homie")
+}
 
 func Exists(p string) bool { _, err := os.Stat(p); return err == nil }
 

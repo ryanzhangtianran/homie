@@ -13,6 +13,7 @@ func sandbox(t *testing.T, machineName string) (h, src string) {
 	t.Setenv("HOME", h)
 	t.Setenv("USERPROFILE", h)
 	t.Setenv("HOMIE_SOURCE", src)
+	t.Setenv("HOMIE_STATE", "")
 	t.Setenv("HOMIE_MACHINE", machineName)
 	os.MkdirAll(src, 0o755)
 	return
