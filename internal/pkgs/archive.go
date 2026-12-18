@@ -11,7 +11,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"runtime"
 	"strings"
 )
 
@@ -71,7 +70,7 @@ func walk(url string, data []byte, fn func(name string, mode fs.FileMode, read f
 func executables(url string, data []byte, fallback string) (map[string][]byte, error) {
 	out := map[string][]byte{}
 	archive, err := walk(url, data, func(name string, mode fs.FileMode, read func() ([]byte, error)) (bool, error) {
-		if runtime.GOOS == "windows" && !strings.HasSuffix(name, ".exe") || runtime.GOOS != "windows" && mode&0o111 == 0 {
+		if mode&0o111 == 0 {
 			return true, nil
 		}
 		b, err := read()
@@ -113,7 +112,7 @@ func extract(url string, data []byte, member string) ([]byte, error) {
 	return found, nil
 }
 
-// replaceFile swaps in new content atomically; on Windows a running exe can be renamed but not overwritten.
+// replaceFile swaps in new content atomically.
 func replaceFile(dst string, data []byte, mode fs.FileMode) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
@@ -121,12 +120,6 @@ func replaceFile(dst string, data []byte, mode fs.FileMode) error {
 	tmp := dst + ".new"
 	if err := os.WriteFile(tmp, data, mode); err != nil {
 		return err
-	}
-	if runtime.GOOS == "windows" {
-		os.Remove(dst + ".old")
-		if err := os.Rename(dst, dst+".old"); err != nil && !os.IsNotExist(err) {
-			return err
-		}
 	}
 	return os.Rename(tmp, dst)
 }

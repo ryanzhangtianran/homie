@@ -55,9 +55,6 @@ func TestConfigForms(t *testing.T) {
 		t.Errorf("one-line gh: %+v", got["fzf"])
 	}
 	wantClaude := "curl -fsSL https://claude.ai/install.sh | bash"
-	if runtime.GOOS == "windows" {
-		wantClaude = "irm https://claude.ai/install.ps1 | iex" // one-line override inside on.windows
-	}
 	if got["claude"].Script != wantClaude || got["claude"].Remove[0] != ".local/share/claude" {
 		t.Errorf("table form: %+v", got["claude"])
 	}
@@ -89,25 +86,22 @@ func TestAddPkg(t *testing.T) {
 func TestUninstall(t *testing.T) {
 	h, src := sandbox(t, "server")
 	write(t, filepath.Join(src, ".homie.toml"), "[packages]\nuv = \"gh:astral-sh/uv\"\n[packages.x]\nscript = \"true\"\nremove = [\".cache/x\"]\n", 0o644)
-	for _, p := range []string{".local/bin/" + exe("uv"), ".local/bin/" + exe("uvx"), ".cache/x/y"} {
+	for _, p := range []string{".local/bin/uv", ".local/bin/uvx", ".cache/x/y"} {
 		write(t, filepath.Join(h, p), "x", 0o755)
 	}
-	saveState(map[string]pkgState{"uv": {Tag: "1", Bins: []string{exe("uv"), exe("uvx")}}})
+	saveState(map[string]pkgState{"uv": {Tag: "1", Bins: []string{"uv", "uvx"}}})
 	if !Installed(config.Pkg{Name: "uv", GH: "astral-sh/uv"}) {
 		t.Fatal("uv should count as installed")
 	}
 	if err := Uninstall([]string{"uv", "x"}); err != nil {
 		t.Fatal(err)
 	}
-	if config.Exists(filepath.Join(binDir(), exe("uvx"))) || config.Exists(filepath.Join(h, ".cache", "x")) || loadState()["uv"].Tag != "" {
+	if config.Exists(filepath.Join(binDir(), "uvx")) || config.Exists(filepath.Join(h, ".cache", "x")) || loadState()["uv"].Tag != "" {
 		t.Fatal("not fully removed")
 	}
 }
 
 func TestExecutables(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("exec bits")
-	}
 	var tb bytes.Buffer
 	gz := gzip.NewWriter(&tb)
 	tw := tar.NewWriter(gz)
@@ -154,9 +148,6 @@ func TestExtract(t *testing.T) {
 }
 
 func TestUpgradeSkipsInstalledScripts(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("sh command")
-	}
 	h, src := sandbox(t, "server")
 	write(t, filepath.Join(src, ".homie.toml"), "[packages]\ntool = 'echo x >> \"$HOME/ran\"'\n", 0o644)
 	write(t, filepath.Join(binDir(), "tool"), "", 0o755) // already installed
@@ -190,9 +181,6 @@ func tarGz(t *testing.T, files map[string]int64) []byte {
 
 // One failing download must not stop the next package, and a good one ends up in ~/.local/bin with its state.
 func TestInstallFromURL(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("exec bits")
-	}
 	archive := tarGz(t, map[string]int64{"tool-1/tool": 0o755, "tool-1/README": 0o644})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/tool.tar.gz" {
@@ -245,7 +233,7 @@ func TestScriptPackageBins(t *testing.T) {
 	if Installed(p) {
 		t.Fatal("not installed yet")
 	}
-	write(t, filepath.Join(binDir(), exe("homie-test-cargo")), "", 0o755)
+	write(t, filepath.Join(binDir(), "homie-test-cargo"), "", 0o755)
 	if !Installed(p) {
 		t.Fatal("bins[0] names the program to look for")
 	}

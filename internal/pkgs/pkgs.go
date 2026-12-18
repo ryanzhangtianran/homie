@@ -52,13 +52,6 @@ func findPkgs(names []string) ([]config.Pkg, error) {
 
 func binDir() string { return filepath.Join(config.Home(), ".local", "bin") }
 
-func exe(name string) string {
-	if runtime.GOOS == "windows" && !strings.HasSuffix(name, ".exe") {
-		return name + ".exe"
-	}
-	return name
-}
-
 // pkgState is what homie remembers about an installed package (~/.config/homie/packages.json).
 type pkgState struct {
 	Tag  string   `json:"tag,omitempty"`
@@ -102,11 +95,11 @@ func Installed(p config.Pkg) bool {
 			prog = p.Bins[0]
 		}
 		_, err := exec.LookPath(prog)
-		return err == nil || config.Exists(filepath.Join(binDir(), exe(prog)))
+		return err == nil || config.Exists(filepath.Join(binDir(), prog))
 	}
 	bins := ownBins(p, loadState())
 	for _, b := range bins {
-		if !config.Exists(filepath.Join(binDir(), exe(b))) {
+		if !config.Exists(filepath.Join(binDir(), b)) {
 			return false
 		}
 	}
@@ -122,15 +115,11 @@ func rustArch() string {
 	return map[string]string{"amd64": "x86_64", "arm64": "aarch64"}[runtime.GOARCH]
 }
 
-// expand fills url placeholders: {os} {arch} (amd64/arm64) {rust} (x86_64/aarch64) {ext} (.exe on
-// Windows) and, for GitHub releases, {tag} (v1.2.3) and {version} (1.2.3).
+// expand fills url placeholders: {os} {arch} (amd64/arm64) {rust} (x86_64/aarch64)
+// and, for GitHub releases, {tag} (v1.2.3) and {version} (1.2.3).
 func expand(s, tag string) string {
-	ext := ""
-	if runtime.GOOS == "windows" {
-		ext = ".exe"
-	}
 	return strings.NewReplacer("{os}", runtime.GOOS, "{arch}", runtime.GOARCH, "{rust}", rustArch(),
-		"{ext}", ext, "{tag}", tag, "{version}", strings.TrimPrefix(tag, "v")).Replace(s)
+		"{tag}", tag, "{version}", strings.TrimPrefix(tag, "v")).Replace(s)
 }
 
 var ghRelease = regexp.MustCompile(`^https://github\.com/([^/]+/[^/]+)/releases/`)
@@ -232,11 +221,11 @@ func installOne(p config.Pkg) error {
 	bins := map[string][]byte{}
 	if len(p.Bins) > 0 {
 		for _, b := range p.Bins {
-			if bins[exe(b)], err = extract(url, data, exe(b)); err != nil {
+			if bins[b], err = extract(url, data, b); err != nil {
 				return err
 			}
 		}
-	} else if bins, err = executables(url, data, exe(p.Name)); err != nil {
+	} else if bins, err = executables(url, data, p.Name); err != nil {
 		return err
 	}
 	var names []string
@@ -393,7 +382,7 @@ func Uninstall(names []string) error {
 		}
 		var paths []string
 		for _, b := range bins {
-			paths = append(paths, filepath.Join(binDir(), exe(b)))
+			paths = append(paths, filepath.Join(binDir(), b))
 		}
 		for _, d := range p.Files {
 			paths = append(paths, filepath.Join(config.Home(), filepath.FromSlash(d)))
@@ -456,7 +445,7 @@ func SelfUpdate(current string) error {
 	if me, err = filepath.EvalSymlinks(me); err != nil {
 		return err
 	}
-	tag, url, err := latest(config.Pkg{URL: "https://github.com/" + selfRepo() + "/releases/latest/download/homie_{os}_{arch}{ext}"})
+	tag, url, err := latest(config.Pkg{URL: "https://github.com/" + selfRepo() + "/releases/latest/download/homie_{os}_{arch}"})
 	if err != nil {
 		return err
 	}

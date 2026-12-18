@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 )
 
 // ReadJSON loads a state file into v; a missing file leaves v as it is, a damaged one is an error.
@@ -61,9 +60,6 @@ func StateDir() string {
 func Exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
 func Shell(script string) *exec.Cmd {
-	if runtime.GOOS == "windows" {
-		return exec.Command("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script)
-	}
 	return exec.Command("sh", "-c", script)
 }
 

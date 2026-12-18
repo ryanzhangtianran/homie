@@ -3,7 +3,6 @@ package dotfiles
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -53,13 +52,11 @@ func TestApplyVariantsTemplatesModes(t *testing.T) {
 	if len(backups) != 1 || read(backups[0]) != "local edit" {
 		t.Error("overwritten file not backed up")
 	}
-	if runtime.GOOS != "windows" {
-		if fi, _ := os.Stat(filepath.Join(h, ".config")); fi.Mode().Perm() != 0o700 {
-			t.Errorf("private dir mode %o", fi.Mode().Perm())
-		}
-		if fi, _ := os.Stat(filepath.Join(h, ".config", "app", "run.sh")); fi.Mode().Perm() != 0o755 {
-			t.Errorf("executable mode %o", fi.Mode().Perm())
-		}
+	if fi, _ := os.Stat(filepath.Join(h, ".config")); fi.Mode().Perm() != 0o700 {
+		t.Errorf("private dir mode %o", fi.Mode().Perm())
+	}
+	if fi, _ := os.Stat(filepath.Join(h, ".config", "app", "run.sh")); fi.Mode().Perm() != 0o755 {
+		t.Errorf("executable mode %o", fi.Mode().Perm())
 	}
 	if es, err := Changed(); err != nil || len(es) != 0 {
 		t.Fatalf("not clean after apply: %v %v", es, err)
@@ -83,10 +80,7 @@ func TestAddNaming(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	want := []string{"private_dot_config/starship.toml", "dot_bashrc##server"} // existing source dir reused
-	if runtime.GOOS != "windows" {
-		want = append(want, "bin/executable_tool", "private_dot_ssh_cfg")
-	}
+	want := []string{"private_dot_config/starship.toml", "dot_bashrc##server", "bin/executable_tool", "private_dot_ssh_cfg"} // existing source dir reused
 	for _, w := range want {
 		if !config.Exists(filepath.Join(src, filepath.FromSlash(w))) {
 			t.Errorf("missing %s", w)
@@ -100,9 +94,6 @@ func TestAddNaming(t *testing.T) {
 }
 
 func TestRunScripts(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("unix scripts")
-	}
 	h, src := sandbox(t, "server")
 	write(t, filepath.Join(src, "run_onchange_once.sh"), "echo x >> \"$HOME/once\"", 0o644)
 	write(t, filepath.Join(src, "run_every.sh"), "echo x >> \"$HOME/every\"", 0o644)
@@ -150,9 +141,6 @@ func TestAddRejectsReservedNames(t *testing.T) {
 }
 
 func TestApplyReplacesSymlink(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("symlinks need privileges")
-	}
 	h, src := sandbox(t, "server")
 	write(t, filepath.Join(src, "dot_rc"), "new", 0o644)
 	other := filepath.Join(h, "stow", "rc")

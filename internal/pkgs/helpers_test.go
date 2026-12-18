@@ -11,7 +11,6 @@ func sandbox(t *testing.T, machineName string) (h, src string) {
 	h = t.TempDir()
 	src = filepath.Join(h, "src")
 	t.Setenv("HOME", h)
-	t.Setenv("USERPROFILE", h)
 	t.Setenv("HOMIE_SOURCE", src)
 	t.Setenv("HOMIE_STATE", "")
 	t.Setenv("HOMIE_MACHINE", machineName)

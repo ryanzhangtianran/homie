@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 
 	"github.com/ryanzhangtianran/homie/internal/config"
@@ -23,9 +22,6 @@ func runScripts(scripts []entry) error {
 	}
 	for _, s := range scripts {
 		name := filepath.Base(s.dst)
-		if (runtime.GOOS == "windows") != strings.HasSuffix(name, ".ps1") {
-			continue // .ps1 scripts are for Windows, everything else for unix
-		}
 		sum := sha256.Sum256(s.data)
 		h := hex.EncodeToString(sum[:])
 		if strings.HasPrefix(name, "run_onchange_") && hashes[name] == h {
@@ -39,13 +35,9 @@ func runScripts(scripts []entry) error {
 		f.Write(s.data)
 		f.Close()
 		os.Chmod(f.Name(), 0o700)
-		var c *exec.Cmd
-		if runtime.GOOS == "windows" {
-			c = exec.Command("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", f.Name())
-		} else if bytes.HasPrefix(s.data, []byte("#!")) {
+		c := exec.Command("sh", f.Name())
+		if bytes.HasPrefix(s.data, []byte("#!")) {
 			c = exec.Command(f.Name())
-		} else {
-			c = exec.Command("sh", f.Name())
 		}
 		c.Dir, c.Stdin, c.Stdout, c.Stderr = config.Home(), os.Stdin, os.Stdout, os.Stderr
 		err = c.Run()

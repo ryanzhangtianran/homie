@@ -153,7 +153,7 @@ func scan(m string) (files []entry, scripts []entry, err error) {
 		switch {
 		case statErr != nil:
 			e.state = "A"
-		case runtime.GOOS != "windows" && info.Mode().Perm() != e.mode:
+		case info.Mode().Perm() != e.mode:
 			e.state = "M"
 		default:
 			if have, _ := os.ReadFile(e.dst); !bytes.Equal(have, e.data) {
@@ -349,13 +349,11 @@ func sourcePath(target, tag string) (string, error) {
 			if t, ok := strings.CutPrefix(part, "."); ok {
 				found = "dot_" + t
 			}
-			if runtime.GOOS != "windows" {
-				if last && info.Mode().Perm()&0o111 != 0 {
-					found = "executable_" + found
-				}
-				if info.Mode().Perm()&0o077 == 0 {
-					found = "private_" + found
-				}
+			if last && info.Mode().Perm()&0o111 != 0 {
+				found = "executable_" + found
+			}
+			if info.Mode().Perm()&0o077 == 0 {
+				found = "private_" + found
 			}
 			if last && tag != "" {
 				found += "##" + tag

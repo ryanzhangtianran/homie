@@ -10,19 +10,18 @@ import (
 
 var (
 	osWords = map[string][]string{
-		"linux":   {"linux"},
-		"darwin":  {"darwin", "apple", "macos", "osx", "mac"},
-		"windows": {"windows", "win64", "-win"},
+		"linux":  {"linux"},
+		"darwin": {"darwin", "apple", "macos", "osx", "mac"},
 	}
 	archWords = map[string][]string{
 		"amd64": {"x86_64", "amd64", "x64"},
 		"arm64": {"aarch64", "arm64"},
 	}
 	// platforms nobody here runs, and files that are not the program itself
-	foreign = []string{"freebsd", "netbsd", "openbsd", "android", "illumos", "solaris", "dragonfly",
+	foreign = []string{"windows", "win64", "-win", "freebsd", "netbsd", "openbsd", "android", "illumos", "solaris", "dragonfly",
 		"i686", "i386", "386", "armv", "armhf", "arm32", "arm-", "riscv", "s390", "ppc", "loong", "mips"}
 	junk = []string{".sha", ".sig", ".asc", ".pem", ".sbom", ".json", ".txt", ".md", ".deb", ".rpm", ".apk",
-		".msi", ".pkg", ".dmg", ".appimage", ".xz", ".bz2", ".zst", ".7z", ".b3", ".vsix", ".whl", ".ps1", ".sh",
+		".exe", ".msi", ".pkg", ".dmg", ".appimage", ".xz", ".bz2", ".zst", ".7z", ".b3", ".vsix", ".whl", ".ps1", ".sh",
 		"checksum", "installer", "source"}
 )
 
@@ -35,24 +34,21 @@ func containsAny(s string, words []string) bool {
 	return false
 }
 
-func usableFormat(name, goos string) bool {
-	switch {
-	case strings.HasSuffix(name, ".tar.gz"), strings.HasSuffix(name, ".tgz"), strings.HasSuffix(name, ".zip"):
+func usableFormat(name string) bool {
+	if strings.HasSuffix(name, ".tar.gz") || strings.HasSuffix(name, ".tgz") || strings.HasSuffix(name, ".zip") {
 		return true
-	case strings.HasSuffix(name, ".exe"):
-		return goos == "windows"
 	}
 	ext := path.Ext(name) // a bare binary: no extension, or only version dots ("tool-1.2.3-linux_amd64")
-	return goos != "windows" && (ext == "" || strings.ContainsAny(ext, "-_"))
+	return ext == "" || strings.ContainsAny(ext, "-_")
 }
 
 // pickAsset chooses the release asset for goos/goarch by name. Names without an OS are taken as
-// Linux builds (fnm-arm64.zip); musl beats glibc (runs on old distros), msvc beats mingw.
+// Linux builds (fnm-arm64.zip); musl beats glibc (runs on old distros).
 func pickAsset(names []string, goos, goarch string) (string, error) {
 	best, bestScore := "", 0
 	for _, n := range names {
 		l := strings.ToLower(n)
-		if containsAny(l, junk) || containsAny(l, foreign) || !usableFormat(l, goos) {
+		if containsAny(l, junk) || containsAny(l, foreign) || !usableFormat(l) {
 			continue
 		}
 		otherOS := false
@@ -80,7 +76,7 @@ func pickAsset(names []string, goos, goarch string) (string, error) {
 		default:
 			s++
 		}
-		if strings.Contains(l, "musl") || strings.Contains(l, "msvc") {
+		if strings.Contains(l, "musl") {
 			s++
 		}
 		if s > bestScore || s == bestScore && len(n) < len(best) {

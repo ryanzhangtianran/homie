@@ -1,12 +1,11 @@
 # homie
 
 A small chezmoi-style dotfile manager that also installs your user-level tools. Single Go binary,
-macOS / Linux / Windows, never needs sudo.
+macOS / Linux, never needs sudo.
 
 ## Install
 
     curl -fsSL https://raw.githubusercontent.com/ryanzhangtianran/homie/main/scripts/install.sh | sh     # macOS/Linux
-    irm https://raw.githubusercontent.com/ryanzhangtianran/homie/main/scripts/install.ps1 | iex          # Windows
     # or: go install github.com/ryanzhangtianran/homie@latest
 
 Run `homie` for the full-screen UI: a top status header, five horizontal tabs (`Overview`, `Files`,
@@ -36,10 +35,10 @@ For HTTPS auth run `gh auth login` once, or use an SSH URL.
 | `dot_gitconfig.tmpl`                | rendered Go template                          |
 | `dot_bashrc##server`                | used instead of `dot_bashrc` on `server`      |
 | `dot_zshrc##mac,darwin`             | only on machines named mac, or any macOS      |
-| `run_x.sh` / `run_onchange_x.sh`    | run after every apply / when its content changes (`.ps1` on Windows) |
+| `run_x.sh` / `run_onchange_x.sh`    | run after every apply / when its content changes |
 | `.anything`                         | metadata, never copied (e.g. `.homie.toml`, `.git`) |
 
-A variant tag matches the machine name or the OS (`darwin`, `linux`, `windows`).
+A variant tag matches the machine name or the OS (`darwin`, `linux`).
 The machine name comes from `$HOMIE_MACHINE`, `homie machine <name>`, or `machine_detect` in `.homie.toml`.
 Otherwise it is the OS.
 
@@ -64,10 +63,10 @@ One line per app, like a dependency list:
 
 For `gh:` homie picks this OS/arch's asset from the release by name. On Linux it prefers musl builds,
 which run on old distros. It installs the archive's executables into `~/.local/bin` and records the
-version, so `outdated`, `upgrade` and `uninstall` work. An install command is run with sh (PowerShell
-on Windows) only when the program is missing; `homie install <name>` reruns it on purpose.
+version, so `outdated`, `upgrade` and `uninstall` work. An install command is run with sh
+only when the program is missing; `homie install <name>` reruns it on purpose.
 
-Use a table when one line is not enough: per-OS/machine differences (`on.windows = "..."`),
+Use a table when one line is not enough: per-OS/machine differences (`on.darwin = "..."`),
 `only = ["server"]`, `bins`, an explicit `url` with `{os} {arch} {rust} {version}`, `files`, `remove`.
 See [default.toml](internal/config/default.toml), which `homie init` writes for a new repo.
 
@@ -81,7 +80,7 @@ versions, and `uninstall` removes only what homie put under `$HOME`.
     internal/dotfiles      source scan, apply/add/status/diff, run_ scripts, git repo binding
     internal/pkgs          package install/upgrade, release asset picking, archives
     internal/ui            boxes, columns, color themes
-    scripts/               install.sh / install.ps1
+    scripts/               install.sh
 
 ## Release
 
