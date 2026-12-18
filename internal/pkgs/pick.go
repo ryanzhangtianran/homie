@@ -9,16 +9,13 @@ import (
 )
 
 var (
-	osWords = map[string][]string{
-		"linux":  {"linux"},
-		"darwin": {"darwin", "apple", "macos", "osx", "mac"},
-	}
 	archWords = map[string][]string{
 		"amd64": {"x86_64", "amd64", "x64"},
 		"arm64": {"aarch64", "arm64"},
 	}
 	// platforms nobody here runs, and files that are not the program itself
-	foreign = []string{"windows", "win64", "-win", "freebsd", "netbsd", "openbsd", "android", "illumos", "solaris", "dragonfly",
+	foreign = []string{"darwin", "apple", "macos", "osx", "mac", "windows", "win64", "-win",
+		"freebsd", "netbsd", "openbsd", "android", "illumos", "solaris", "dragonfly",
 		"i686", "i386", "386", "armv", "armhf", "arm32", "arm-", "riscv", "s390", "ppc", "loong", "mips"}
 	junk = []string{".sha", ".sig", ".asc", ".pem", ".sbom", ".json", ".txt", ".md", ".deb", ".rpm", ".apk",
 		".exe", ".msi", ".pkg", ".dmg", ".appimage", ".xz", ".bz2", ".zst", ".7z", ".b3", ".vsix", ".whl", ".ps1", ".sh",
@@ -42,37 +39,25 @@ func usableFormat(name string) bool {
 	return ext == "" || strings.ContainsAny(ext, "-_")
 }
 
-// pickAsset chooses the release asset for goos/goarch by name. Names without an OS are taken as
+// pickAsset chooses the Linux release asset for goarch by name. Names without an OS are taken as
 // Linux builds (fnm-arm64.zip); musl beats glibc (runs on old distros).
-func pickAsset(names []string, goos, goarch string) (string, error) {
+func pickAsset(names []string, goarch string) (string, error) {
+	other := archWords[map[string]string{"amd64": "arm64", "arm64": "amd64"}[goarch]]
 	best, bestScore := "", 0
 	for _, n := range names {
 		l := strings.ToLower(n)
 		if containsAny(l, junk) || containsAny(l, foreign) || !usableFormat(l) {
 			continue
 		}
-		otherOS := false
-		for o, w := range osWords {
-			if o != goos && containsAny(l, w) {
-				otherOS = true
-			}
-		}
-		if otherOS {
-			continue
-		}
 		s := 0
-		if containsAny(l, osWords[goos]) {
+		if strings.Contains(l, "linux") {
 			s += 2
-		} else if goos != "linux" {
-			continue
 		}
-		switch other := archWords[map[string]string{"amd64": "arm64", "arm64": "amd64"}[goarch]]; {
-		case containsAny(l, archWords[goarch]), goos == "darwin" && strings.Contains(l, "universal"):
+		switch {
+		case containsAny(l, archWords[goarch]):
 			s += 4
 		case containsAny(l, other):
-			if goos != "darwin" { // Apple silicon runs x86_64 builds through Rosetta, so keep them as a last resort
-				continue
-			}
+			continue
 		default:
 			s++
 		}
@@ -84,7 +69,7 @@ func pickAsset(names []string, goos, goarch string) (string, error) {
 		}
 	}
 	if best == "" {
-		return "", fmt.Errorf("no release asset for %s/%s; set url = ... for this package", goos, goarch)
+		return "", fmt.Errorf("no release asset for linux/%s; set url = ... for this package", goarch)
 	}
 	return best, nil
 }

@@ -208,7 +208,7 @@ func installOne(p config.Pkg) error {
 		if err != nil {
 			return err
 		}
-		asset, err := pickAsset(names, runtime.GOOS, runtime.GOARCH)
+		asset, err := pickAsset(names, runtime.GOARCH)
 		if err != nil {
 			return err
 		}

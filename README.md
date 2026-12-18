@@ -1,11 +1,11 @@
 # homie
 
 A small chezmoi-style dotfile manager that also installs your user-level tools. Single Go binary,
-macOS / Linux, never needs sudo.
+Linux, never needs sudo.
 
 ## Install
 
-    curl -fsSL https://raw.githubusercontent.com/ryanzhangtianran/homie/main/scripts/install.sh | sh     # macOS/Linux
+    curl -fsSL https://raw.githubusercontent.com/ryanzhangtianran/homie/main/scripts/install.sh | sh
     # or: go install github.com/ryanzhangtianran/homie@latest
 
 Run `homie` for the full-screen UI: a top status header, five horizontal tabs (`Overview`, `Files`,
@@ -34,11 +34,11 @@ For HTTPS auth run `gh auth login` once, or use an SSH URL.
 | `private_x` / `executable_x`        | file mode 0600 / 0755                         |
 | `dot_gitconfig.tmpl`                | rendered Go template                          |
 | `dot_bashrc##server`                | used instead of `dot_bashrc` on `server`      |
-| `dot_zshrc##mac,darwin`             | only on machines named mac, or any macOS      |
+| `dot_zshrc##server,gpu`             | only on machines named server or gpu          |
 | `run_x.sh` / `run_onchange_x.sh`    | run after every apply / when its content changes |
 | `.anything`                         | metadata, never copied (e.g. `.homie.toml`, `.git`) |
 
-A variant tag matches the machine name or the OS (`darwin`, `linux`).
+A variant tag matches the machine name (default `linux`).
 The machine name comes from `$HOMIE_MACHINE`, `homie machine <name>`, or `machine_detect` in `.homie.toml`.
 Otherwise it is the OS.
 
@@ -66,7 +66,7 @@ which run on old distros. It installs the archive's executables into `~/.local/b
 version, so `outdated`, `upgrade` and `uninstall` work. An install command is run with sh
 only when the program is missing; `homie install <name>` reruns it on purpose.
 
-Use a table when one line is not enough: per-OS/machine differences (`on.darwin = "..."`),
+Use a table when one line is not enough: per-machine/arch differences (`on.server = "..."`),
 `only = ["server"]`, `bins`, an explicit `url` with `{os} {arch} {rust} {version}`, `files`, `remove`.
 See [default.toml](internal/config/default.toml), which `homie init` writes for a new repo.
 
